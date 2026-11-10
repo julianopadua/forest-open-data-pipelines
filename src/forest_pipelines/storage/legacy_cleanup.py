@@ -141,5 +141,5 @@ def candidate_snapshot(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         {"path": obj["path"], "size_bytes": obj["size_bytes"]}
         for obj in snapshot["objects"]
-        if obj["legacy_candidate"]
+        if is_legacy_object(obj["path"])
     ]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -11,6 +12,8 @@ from supabase import create_client
 
 from forest_pipelines.storage.legacy_cleanup import (
     audit_references,
+    candidate_snapshot,
+    inventory_snapshot,
     is_legacy_object,
     list_objects,
 )
@@ -36,9 +39,15 @@ def main() -> int:
     parser.add_argument(
         "--project-ref", help="Required with --apply; must match the SUPABASE_URL project."
     )
+    parser.add_argument(
+        "--inventory-file", type=Path,
+        help="Write a reviewed inventory in dry-run mode; required with --apply.",
+    )
     args = parser.parse_args()
     if args.apply and (args.expected_count is None or args.expected_count < 1):
         parser.error("--apply requires --expected-count from a previous dry run")
+    if args.apply and args.inventory_file is None:
+        parser.error("--apply requires --inventory-file from a previous dry run")
 
     root = Path(__file__).resolve().parents[1]
     load_dotenv(root / ".env")
@@ -55,6 +64,7 @@ def main() -> int:
     try:
         objects = list_objects(bucket_client)
         candidates = [obj for obj in objects if is_legacy_object(obj.path)]
+        print(f"Listed {len(objects)} objects; auditing published JSON references.", flush=True)
         references = audit_references(bucket_client, bucket, objects)
     except Exception as exc:
         print(f"Storage audit failed: {_describe_error(exc)}")
@@ -64,6 +74,15 @@ def main() -> int:
         print(f"{obj.size_bytes:>12}  {obj.path}")
     total = sum(obj.size_bytes for obj in candidates)
     print(f"Legacy objects: {len(candidates)}, total MiB: {total / 1048576:.2f}")
+    current_snapshot = inventory_snapshot(project_ref, bucket, objects)
+    if not args.apply and args.inventory_file is not None:
+        try:
+            with args.inventory_file.open("x", encoding="utf-8") as output:
+                output.write(json.dumps(current_snapshot, indent=2, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            print(f"Could not save inventory: {exc}")
+            return 1
+        print(f"Saved inventory to {args.inventory_file}")
     if references:
         print("Deletion blocked because published JSON still references these objects:")
         for path in sorted(references):
@@ -73,6 +92,19 @@ def main() -> int:
         return 0
     if len(candidates) != args.expected_count:
         print("Deletion blocked because the candidate count changed since the dry run.")
+        return 1
+    try:
+        with args.inventory_file.open(encoding="utf-8") as source:
+            reviewed_snapshot = json.load(source)
+        if (
+            reviewed_snapshot["project_ref"] != project_ref
+            or reviewed_snapshot["bucket"] != bucket
+            or candidate_snapshot(reviewed_snapshot) != candidate_snapshot(current_snapshot)
+        ):
+            print("Deletion blocked because the project, bucket, paths or sizes changed since the dry run.")
+            return 1
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Deletion blocked because the reviewed inventory is invalid: {exc}")
         return 1
 
     paths = [obj.path for obj in candidates]
