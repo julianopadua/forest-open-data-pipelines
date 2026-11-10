@@ -59,4 +59,5 @@ def test_cleanup_never_selects_report_or_manifest() -> None:
     assert not is_legacy_object("reports/bdqueimadas/live/report.json")
     assert not is_legacy_object("inpe/bdqueimadas/manifest.json")
     assert is_legacy_object("cvm/fi/doc/entrega/data/2025-04/file.zip")
+    assert is_legacy_object("inpe/bdqueimadas/old-bulletin.pdf")
     assert is_legacy_object("news/noticias-agricolas/snapshots/2026/10/28/file.json")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 from dotenv import load_dotenv
@@ -32,6 +33,9 @@ def main() -> int:
     parser.add_argument(
         "--expected-count", type=int, help="Required with --apply; must match the dry-run count."
     )
+    parser.add_argument(
+        "--project-ref", help="Required with --apply; must match the SUPABASE_URL project."
+    )
     args = parser.parse_args()
     if args.apply and (args.expected_count is None or args.expected_count < 1):
         parser.error("--apply requires --expected-count from a previous dry run")
@@ -43,6 +47,9 @@ def main() -> int:
     bucket = os.getenv("SUPABASE_BUCKET_OPEN_DATA", "open-data").strip()
     if not url or not key or not bucket:
         parser.error("SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and bucket are required")
+    project_ref = (urlsplit(url).hostname or "").split(".")[0]
+    if args.apply and args.project_ref != project_ref:
+        parser.error("--project-ref must match the project in SUPABASE_URL")
 
     bucket_client = create_client(url, key).storage.from_(bucket)
     try:

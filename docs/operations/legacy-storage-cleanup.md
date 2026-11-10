@@ -10,9 +10,9 @@ A API do projeto precisa estar liberada. Durante a restrição `exceed_storage_s
 
 1. Instale as dependências com `make dev` e defina `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_BUCKET_OPEN_DATA` em `.env`.
 2. Execute `python scripts/cleanup_legacy_storage.py` para listar os candidatos e o total. O modo padrão é somente de leitura.
-3. Revise os caminhos. O script seleciona objetos de datasets sob `data/`, arquivos brutos antigos sob `meta/` e snapshots antigos de Notícias Agrícolas. Ele preserva manifests, catálogos, relatórios e caches de agregação.
-4. O script lê os JSONs publicados e bloqueia a limpeza se algum deles ainda aponta para um candidato. Nesse caso, sincronize o dataset afetado com o runner atual, por exemplo `forest-pipelines sync inpe_bdqueimadas_focos --force`, e repita a auditoria. O runner atual descobre a URL oficial e não envia o payload ao Storage.
-5. Após revisar a lista, execute `python scripts/cleanup_legacy_storage.py --apply --expected-count N`, substituindo `N` pela contagem do passo 2. O script usa a API oficial de Storage, em lotes, e verifica o resultado por uma nova listagem.
+3. Revise os caminhos. O script seleciona objetos de datasets sob `data/`, arquivos ZIP, PDF, CSV, TXT e planilhas em outros caminhos de datasets, além de snapshots antigos de Notícias Agrícolas. Ele preserva manifests, catálogos, relatórios e caches de agregação.
+4. O script lê os JSONs publicados e bloqueia a limpeza se algum deles ainda aponta para um candidato. Nesse caso, sincronize o dataset afetado com o runner atual, por exemplo `forest-pipelines sync inpe_bdqueimadas_focos`, e repita a auditoria. O runner atual descobre a URL oficial e não envia o payload ao Storage. Evite `--force` quando o runner indexa apenas um recorte recente, pois isso descartaria do manifest itens históricos não redescobertos nessa execução.
+5. Após revisar a lista, execute `python scripts/cleanup_legacy_storage.py --apply --expected-count N --project-ref gioonfhbtrlqjrovqevz`, substituindo `N` pela contagem do passo 2. O identificador do projeto precisa coincidir com `SUPABASE_URL`. O script usa a API oficial de Storage, em lotes, e verifica o resultado por uma nova listagem.
 
 A exclusão pela API é permanente. Nunca use `DELETE FROM storage.objects`: apagar somente a linha de metadados pode deixar o arquivo físico órfão e ainda sujeito à cobrança. Consulte [Delete Objects](https://supabase.com/docs/guides/storage/management/delete-objects) e [Storage Schema](https://supabase.com/docs/guides/storage/schema/design).
 
