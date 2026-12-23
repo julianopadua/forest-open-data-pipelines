@@ -170,7 +170,7 @@ def _manifest(
         meta["metadata_file"] = metadata_file
     if release:
         meta["release"] = release
-    return build_manifest(
+    manifest = build_manifest(
         dataset_id=str(cfg["id"]),
         title=str(cfg["title"]),
         source_dataset_url=str(cfg["source_url"]),
@@ -180,6 +180,9 @@ def _manifest(
         generation_status=status,
         warnings=warnings,
     )
+    #redescoberta completa: nao reter URLs antigas, inclusive janelas SGS datadas
+    manifest["_cli_replace_manifest_items"] = True
+    return manifest
 
 
 def sync_ckan(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
@@ -202,8 +205,9 @@ def sync_ckan(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
                 + str(resource.get("name") or url)[:120]
             )
             continue
-        if _is_metadata(resource) and metadata_resource is None:
-            metadata_resource = resource
+        if _is_metadata(resource):
+            if metadata_resource is None:
+                metadata_resource = resource
             continue
         data_resources.append(resource)
 
@@ -289,12 +293,15 @@ def sync_ibama(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
         if not url or not host_allowed(url, allowed):
             continue
         filename = _filename_from_url(url, "download")
-        if _is_metadata(resource) and metadata_file is None:
-            metadata_file = {
-                "filename": filename,
-                "source_url": url,
-                **profile_source_url(url, filename=filename, logger=logger),
-            }
+        if not _is_file_resource(resource) and not FILE_HINT_RE.search(url):
+            continue
+        if _is_metadata(resource):
+            if metadata_file is None:
+                metadata_file = {
+                    "filename": filename,
+                    "source_url": url,
+                    **profile_source_url(url, filename=filename, logger=logger),
+                }
             continue
         items.append(
             build_url_item(

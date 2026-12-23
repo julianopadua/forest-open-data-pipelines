@@ -229,6 +229,48 @@ def test_bounded_sgs_url_handles_leap_day() -> None:
     assert "dataFinal=29/02/2024" in url
 
 
+def test_ckan_runner_keeps_extra_pdfs_out_of_data_items(monkeypatch: Any) -> None:
+    _skip_head(monkeypatch)
+    package = {
+        "metadata_modified": "2026-12-19T07:02:32",
+        "resources": [
+            {
+                "name": "Dicionario automaticas",
+                "format": "PDF",
+                "url": "https://dadosabertos.bndes.gov.br/dataset/x/resource/a/download/dicionario-automaticas.pdf",
+            },
+            {
+                "name": "Dicionario nao automaticas",
+                "format": "PDF",
+                "url": "https://dadosabertos.bndes.gov.br/dataset/x/resource/b/download/dicionario-nao-automaticas.pdf",
+            },
+            {
+                "name": "Operacoes nao automaticas",
+                "format": "CSV",
+                "url": "https://dadosabertos.bndes.gov.br/dataset/x/resource/c/download/operacoes-nao-automaticas.csv",
+            },
+        ],
+    }
+    monkeypatch.setattr(sync_module, "fetch_ckan_package", lambda api_base, package_id: package)
+    monkeypatch.setattr(
+        sync_module,
+        "profile_source_url",
+        lambda *a, **k: {
+            "sha256": "abc",
+            "size_bytes": 10,
+            "profile_status": "ok",
+            "profile_warnings": [],
+        },
+    )
+    manifest = RUNNERS["bndes_operacoes_financiamento"](
+        settings=_settings(), storage=FakeStorage(), logger=Logger()
+    )
+    filenames = [item["filename"] for item in manifest["items"]]
+    assert filenames == ["operacoes-nao-automaticas.csv"]
+    assert manifest["meta"]["metadata_file"]["filename"] == "dicionario-automaticas.pdf"
+    assert manifest["_cli_replace_manifest_items"] is True
+
+
 def test_mma_fnmc_and_bndes_use_ckan_mode() -> None:
     fnmc = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "mma_fnmc_projetos")
     bndes = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "bndes_operacoes_financiamento")
