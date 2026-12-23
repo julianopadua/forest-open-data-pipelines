@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -163,6 +164,86 @@ def test_incremental_manifest_merge_retains_existing_source_urls() -> None:
     assert [item["source_url"] for item in merged["items"]] == [
         "https://source.test/new.csv",
         "https://source.test/old.csv",
+    ]
+
+
+def test_replace_manifest_items_does_not_retain_stale_source_urls(monkeypatch) -> None:
+    class Logger:
+        def info(self, *args: object, **kwargs: object) -> None:
+            return None
+
+        def warning(self, *args: object, **kwargs: object) -> None:
+            return None
+
+    uploaded: dict[str, object] = {}
+
+    class Storage:
+        def download_bytes(self, path: str) -> bytes:
+            existing = build_manifest(
+                "dataset",
+                "Dataset",
+                "https://source.test/page",
+                "source/dataset",
+                [
+                    {
+                        "kind": "data",
+                        "period": "Atual",
+                        "filename": "old.csv",
+                        "source_url": "https://source.test/old.csv",
+                        "profile_status": "skipped",
+                        "profile_warnings": [],
+                    }
+                ],
+                meta={},
+            )
+            return json.dumps(existing).encode("utf-8")
+
+        def upload_bytes(self, **kwargs: object) -> None:
+            uploaded.update(kwargs)
+
+        def public_url(self, path: str) -> str:
+            return f"https://storage.test/{path}"
+
+    def runner(**kwargs: object) -> dict:
+        manifest = build_manifest(
+            "dataset",
+            "Dataset",
+            "https://source.test/page",
+            "source/dataset",
+            [
+                {
+                    "kind": "data",
+                    "period": "Atual",
+                    "filename": "new.csv",
+                    "source_url": "https://source.test/new.csv",
+                    "profile_status": "skipped",
+                    "profile_warnings": [],
+                }
+            ],
+            meta={},
+        )
+        manifest["_cli_replace_manifest_items"] = True
+        return manifest
+
+    monkeypatch.setattr(cli_module, "get_dataset_runner", lambda dataset_id: runner)
+
+    manifest = _run_dataset_sync(
+        dataset_id="dataset",
+        settings=SimpleNamespace(),
+        storage=Storage(),
+        logger=Logger(),
+        latest_months=None,
+        force_profile=False,
+        existing_manifest_path="source/dataset/manifest.json",
+    )
+
+    assert [item["source_url"] for item in manifest["items"]] == [
+        "https://source.test/new.csv"
+    ]
+    assert "_cli_replace_manifest_items" not in manifest
+    uploaded_manifest = json.loads(uploaded["data"])
+    assert [item["source_url"] for item in uploaded_manifest["items"]] == [
+        "https://source.test/new.csv"
     ]
 
 

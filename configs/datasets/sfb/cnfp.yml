@@ -1,0 +1,12 @@
+id: sfb_cnfp_florestas_publicas
+title: "SFB - Cadastro Nacional de Florestas Públicas"
+source_url: "https://dados.florestal.gov.br/dataset/cadastro-nacional-de-florestas-publicas-cnfp"
+bucket_prefix: sfb/cnfp/cadastro_nacional
+mode: ckan
+schedule: annual
+source_agency: "SFB - Serviço Florestal Brasileiro"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre o CSV vigente e as versoes anteriores no pacote oficial."
+ckan_api_base: "https://dados.florestal.gov.br"
+ckan_package_id: cadastro-nacional-de-florestas-publicas-cnfp
+allowed_hosts:
+  - dados.florestal.gov.br

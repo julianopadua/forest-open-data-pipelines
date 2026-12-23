@@ -1557,3 +1557,125 @@ datasets:
     description: "Indicador ambiental PM2.5 do Global Health Observatory por endpoint OData público."
     manifest_path: supranational/who/gho_air_pollution_pm25/manifest.json
     source_url: "https://www.who.int/data/gho"
+
+  # =========================================
+  # Meio ambiente -> Fiscalizacao -> IBAMA
+  # =========================================
+  - id: ibama_fiscalizacao_auto_infracao
+    category_title: "Meio ambiente"
+    subcategory_title: "Fiscalização"
+    source_id: ibama
+    source_title: IBAMA
+    slug: ibama-fiscalizacao-auto-infracao
+    title: "Autos de Infração"
+    description: "Autos de infração ambiental lavrados pelo IBAMA, com localização, enquadramento e situação administrativa."
+    manifest_path: ibama/fiscalizacao/auto_infracao/manifest.json
+    source_url: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao"
+
+  - id: ibama_fiscalizacao_termo_embargo
+    category_title: "Meio ambiente"
+    subcategory_title: "Fiscalização"
+    source_id: ibama
+    source_title: IBAMA
+    slug: ibama-fiscalizacao-termo-embargo
+    title: "Termos de Embargo"
+    description: "Termos de embargo ambiental do IBAMA, com área embargada, localização e situação do termo."
+    manifest_path: ibama/fiscalizacao/termo_embargo/manifest.json
+    source_url: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-termo-de-embargo"
+
+  # =========================================
+  # Meio ambiente -> Areas protegidas -> FUNAI, SFB, IDE-Sisema, MMA FNMC
+  # =========================================
+  - id: funai_terras_indigenas
+    category_title: "Meio ambiente"
+    subcategory_title: "Áreas protegidas"
+    source_id: funai
+    source_title: FUNAI
+    slug: funai-terras-indigenas
+    title: "Terras Indígenas"
+    description: "Polígonos oficiais das terras indígenas brasileiras publicados pela FUNAI em shapefile."
+    manifest_path: funai/terras_indigenas/poligonais/manifest.json
+    source_url: "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas"
+
+  - id: sfb_cnfp_florestas_publicas
+    category_title: "Meio ambiente"
+    subcategory_title: "Florestas públicas"
+    source_id: sfb
+    source_title: SFB
+    slug: sfb-cnfp-florestas-publicas
+    title: "Cadastro Nacional de Florestas Públicas"
+    description: "Cadastro Nacional de Florestas Públicas do Serviço Florestal Brasileiro, com versões anuais em CSV."
+    manifest_path: sfb/cnfp/cadastro_nacional/manifest.json
+    source_url: "https://dados.florestal.gov.br/dataset/cadastro-nacional-de-florestas-publicas-cnfp"
+
+  - id: ide_sisema_ucs_estaduais_mg
+    category_title: "Meio ambiente"
+    subcategory_title: "Áreas protegidas"
+    source_id: ide_sisema
+    source_title: "IDE-Sisema"
+    slug: ide-sisema-ucs-estaduais-mg
+    title: "Unidades de Conservação Estaduais de Minas Gerais"
+    description: "Polígonos das unidades de conservação estaduais de Minas Gerais publicados pelo IDE-Sisema."
+    manifest_path: ide_sisema/ucs/estaduais_mg/manifest.json
+    source_url: "https://geoportal.meioambiente.mg.gov.br/webservices"
+
+  - id: mma_fnmc_projetos
+    category_title: "Meio ambiente"
+    subcategory_title: "Mudança do clima"
+    source_id: mma
+    source_title: MMA
+    slug: mma-fnmc-projetos
+    title: "FNMC - Projetos"
+    description: "Projetos não reembolsáveis do Fundo Nacional sobre Mudança do Clima, com executor, UF, bioma e valores."
+    manifest_path: mma/fnmc/projetos/manifest.json
+    source_url: "https://dados.mma.gov.br/dataset/fundo-nacional-sobre-mudanca-do-clima"
+
+  # =========================================
+  # Meio ambiente -> Desmatamento -> INPE DETER
+  # =========================================
+  - id: inpe_deter_amazonia
+    category_title: "Meio ambiente"
+    subcategory_title: "Desmatamento"
+    source_id: inpe
+    source_title: INPE
+    slug: inpe-deter-amazonia
+    title: "DETER Amazônia"
+    description: "Alertas de desmatamento e degradação do DETER na Amazônia, em shapefile gerado pelo TerraBrasilis."
+    manifest_path: inpe/deter/amazonia/manifest.json
+    source_url: "https://terrabrasilis.dpi.inpe.br/downloads/"
+
+  # =========================================
+  # Economia e desenvolvimento -> Financas publicas
+  # =========================================
+  - id: bndes_operacoes_financiamento
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Financiamento"
+    source_id: bndes
+    source_title: BNDES
+    slug: bndes-operacoes-financiamento
+    title: "Operações de Financiamento"
+    description: "Operações de financiamento contratadas pelo BNDES, nas modalidades automática e não automática."
+    manifest_path: bndes/financiamento/operacoes/manifest.json
+    source_url: "https://dadosabertos.bndes.gov.br/dataset/operacoes-financiamento"
+
+  - id: tesouro_estoque_dpf
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Dívida pública"
+    source_id: tesouro
+    source_title: "Tesouro Nacional"
+    slug: tesouro-estoque-dpf
+    title: "Estoque da Dívida Pública Federal"
+    description: "Estoque mensal da Dívida Pública Federal por instrumento, publicado pelo Tesouro Nacional."
+    manifest_path: tesouro/divida/estoque_dpf/manifest.json
+    source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/estoque-da-divida-publica-federal"
+
+  - id: bcb_sgs_series_nucleo
+    category_title: "Mercado financeiro"
+    subcategory_title: "Séries temporais"
+    source_id: bcb
+    source_title: "Banco Central"
+    slug: bcb-sgs-series-nucleo
+    title: "Séries SGS núcleo"
+    description: "Séries oficiais do SGS do Banco Central para Selic, dólar comercial e IPCA, com consultas CSV limitadas a 10 anos."
+    manifest_path: bcb/sgs/series_nucleo/manifest.json
+    source_url: "https://dadosabertos.bcb.gov.br/"

@@ -1,0 +1,17 @@
+id: ibama_fiscalizacao_auto_infracao
+title: "IBAMA - Autos de Infração"
+source_url: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao"
+bucket_prefix: ibama/fiscalizacao/auto_infracao
+mode: ibama
+schedule: daily
+source_agency: "IBAMA - Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis"
+notes: "Indexacao URL-only. O runner rediscobre recursos no CKAN do IBAMA e, se o portal bloquear clientes automatizados, confirma o ZIP oficial no blob da agencia."
+ckan_api_base: "https://dadosabertos.ibama.gov.br"
+ckan_package_id: fiscalizacao-auto-de-infracao
+allowed_hosts:
+  - dadosabertos.ibama.gov.br
+  - stibamadadosabertosprd.blob.core.windows.net
+fallback_resources:
+  - url: "https://stibamadadosabertosprd.blob.core.windows.net/dados-abertos/dados/SIFISC/auto_infracao/auto_infracao/auto_infracao_csv.zip"
+    filename: auto_infracao_csv.zip
+    title: "Autos de infracao - CSV"

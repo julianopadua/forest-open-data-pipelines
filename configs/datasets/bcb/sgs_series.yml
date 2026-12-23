@@ -1,0 +1,23 @@
+id: bcb_sgs_series_nucleo
+title: "Banco Central - Séries SGS núcleo"
+source_url: "https://dadosabertos.bcb.gov.br/"
+bucket_prefix: bcb/sgs/series_nucleo
+mode: bcb_sgs
+schedule: daily
+source_agency: "Banco Central do Brasil"
+notes: "Indexacao URL-only de um conjunto pequeno de series SGS. Cada item usa uma consulta CSV limitada a 10 anos, conforme o limite vigente da API."
+allowed_hosts:
+  - api.bcb.gov.br
+series:
+  - series_id: 11
+    title: "Taxa de juros - Selic"
+    filename: sgs_11_selic.csv
+    source_page_url: "https://dadosabertos.bcb.gov.br/dataset/11-taxa-de-juros---selic"
+  - series_id: 1
+    title: "Taxa de cambio - Dolar americano venda"
+    filename: sgs_1_usd_brl.csv
+    source_page_url: "https://dadosabertos.bcb.gov.br/dataset/1-taxa-de-cambio---livre---dolar-americano-venda---diario"
+  - series_id: 433
+    title: "IPCA - variacao mensal"
+    filename: sgs_433_ipca.csv
+    source_page_url: "https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarGraficoPorId&hdOidSeriesSelecionadas=433"

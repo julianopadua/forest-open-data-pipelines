@@ -30,6 +30,7 @@ endif
 .PHONY: help
 .PHONY: venv install dev check-env
 .PHONY: sync sync-force sync-cvm sync-inpe sync-inpe-boletins sync-eia sync-inmet sync-mma-cnuc sync-news sync-all
+.PHONY: sync-url-daily sync-url-monthly sync-url-annual
 .PHONY: build-report-bdqueimadas build-report-bdqueimadas-force
 .PHONY: build-report-bdqueimadas-no-llm build-report-bdqueimadas-force-no-llm
 .PHONY: audit-bdqueimadas
@@ -107,6 +108,22 @@ sync-inmet: ## Sync INMET historical weather data
 
 sync-mma-cnuc: ## Sync MMA CNUC Unidades de Conservacao (CKAN URL catalog)
 	$(FPIPE) sync mma_cnuc_unidades_conservacao
+
+sync-url-daily: ## Sync daily URL-only sources (IBAMA, DETER, BCB SGS)
+	$(FPIPE) sync ibama_fiscalizacao_auto_infracao
+	$(FPIPE) sync ibama_fiscalizacao_termo_embargo
+	$(FPIPE) sync inpe_deter_amazonia
+	$(FPIPE) sync bcb_sgs_series_nucleo
+
+sync-url-monthly: ## Sync monthly URL-only sources (FUNAI, Sisema, BNDES, Tesouro)
+	$(FPIPE) sync funai_terras_indigenas
+	$(FPIPE) sync ide_sisema_ucs_estaduais_mg
+	$(FPIPE) sync bndes_operacoes_financiamento
+	$(FPIPE) sync tesouro_estoque_dpf
+
+sync-url-annual: ## Sync annual URL-only sources (SFB CNFP, MMA FNMC)
+	$(FPIPE) sync sfb_cnfp_florestas_publicas
+	$(FPIPE) sync mma_fnmc_projetos
 
 sync-news: ## Sync Noticias Agricolas news feed
 	$(FPIPE) sync noticias_agricolas_news

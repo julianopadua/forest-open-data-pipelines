@@ -263,7 +263,9 @@ def _run_dataset_sync(
             latest_months=latest_months,
         )
 
-    if existing_manifest is not None:
+    replace_manifest_items = bool(manifest.pop("_cli_replace_manifest_items", False))
+
+    if existing_manifest is not None and not replace_manifest_items:
         manifest = _merge_incremental_manifest_items(
             current_manifest=manifest,
             existing_manifest=existing_manifest,

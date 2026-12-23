@@ -1,0 +1,12 @@
+id: tesouro_estoque_dpf
+title: "Tesouro Nacional - Estoque da Dívida Pública Federal"
+source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/estoque-da-divida-publica-federal"
+bucket_prefix: tesouro/divida/estoque_dpf
+mode: ckan
+schedule: monthly
+source_agency: "Tesouro Nacional"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre o resource id vigente do CSV, XLSX e PDF de metadados."
+ckan_api_base: "https://www.tesourotransparente.gov.br/ckan"
+ckan_package_id: estoque-da-divida-publica-federal
+allowed_hosts:
+  - tesourotransparente.gov.br
