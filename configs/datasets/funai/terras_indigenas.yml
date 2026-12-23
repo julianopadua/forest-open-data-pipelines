@@ -1,0 +1,13 @@
+id: funai_terras_indigenas
+title: "FUNAI - Terras Indígenas"
+source_url: "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas"
+bucket_prefix: funai/terras_indigenas/poligonais
+mode: funai
+schedule: monthly
+source_agency: "FUNAI - Fundação Nacional dos Povos Indígenas"
+notes: "Indexacao URL-only. O runner le a pagina oficial de geoprocessamento e aponta para o shapefile WFS nacional de terras indigenas."
+layer_name: tis_poligonais
+filename: tis_poligonais.zip
+fallback_wfs_url: "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Atis_poligonais&maxFeatures=10000&outputFormat=SHAPE-ZIP"
+allowed_hosts:
+  - geoserver.funai.gov.br

@@ -1,0 +1,13 @@
+id: inpe_deter_amazonia
+title: "INPE - DETER Amazônia"
+source_url: "https://terrabrasilis.dpi.inpe.br/downloads/"
+bucket_prefix: inpe/deter/amazonia
+mode: direct
+schedule: daily
+source_agency: "INPE - Instituto Nacional de Pesquisas Espaciais"
+notes: "Indexacao URL-only. O arquivo shapefile DETER Amazonia e gerado pelo servico oficial de file-delivery do TerraBrasilis."
+download_url: "https://terrabrasilis.dpi.inpe.br/file-delivery/download/deter-amz/shape"
+filename: deter-amz-shape.zip
+period: Atual
+allowed_hosts:
+  - terrabrasilis.dpi.inpe.br

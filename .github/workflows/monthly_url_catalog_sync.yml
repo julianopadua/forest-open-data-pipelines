@@ -1,0 +1,37 @@
+# Monthly URL-only catalog sync. IDE-Sisema updates irregularly; monthly is the closest cadence.
+name: Monthly URL Catalog Sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    # First day of each month, 13:00 UTC
+    - cron: "0 13 1 * *"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_BUCKET_OPEN_DATA: open-data
+        run: |
+          status=0
+          forest-pipelines sync funai_terras_indigenas || status=1
+          forest-pipelines sync ide_sisema_ucs_estaduais_mg || status=1
+          forest-pipelines sync bndes_operacoes_financiamento || status=1
+          forest-pipelines sync tesouro_estoque_dpf || status=1
+          forest-pipelines publish-catalog || status=1
+          exit "$status"

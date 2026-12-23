@@ -1,0 +1,12 @@
+id: bndes_operacoes_financiamento
+title: "BNDES - Operações de Financiamento"
+source_url: "https://dadosabertos.bndes.gov.br/dataset/operacoes-financiamento"
+bucket_prefix: bndes/financiamento/operacoes
+mode: ckan
+schedule: monthly
+source_agency: "BNDES - Banco Nacional de Desenvolvimento Econômico e Social"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre os CSVs de operacoes automaticas e nao automaticas e os dicionarios em PDF."
+ckan_api_base: "https://dadosabertos.bndes.gov.br"
+ckan_package_id: operacoes-financiamento
+allowed_hosts:
+  - dadosabertos.bndes.gov.br

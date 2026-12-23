@@ -1,0 +1,14 @@
+id: ide_sisema_ucs_estaduais_mg
+title: "IDE-Sisema - Unidades de Conservação Estaduais de Minas Gerais"
+source_url: "https://geoportal.meioambiente.mg.gov.br/webservices"
+bucket_prefix: ide_sisema/ucs/estaduais_mg
+mode: wfs
+schedule: monthly
+source_agency: "IDE-Sisema / SISEMA Minas Gerais"
+notes: "Indexacao URL-only. O runner confirma a camada no GetCapabilities e publica a consulta WFS SHAPE-ZIP oficial."
+layer_name: "IDE:ide_2010_mg_unidades_conservacao_estaduais_pol"
+capabilities_url: "https://geoserver.meioambiente.mg.gov.br/ows?service=WFS&version=1.0.0&request=GetCapabilities"
+download_url: "https://geoserver.meioambiente.mg.gov.br/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=IDE:ide_2010_mg_unidades_conservacao_estaduais_pol&outputFormat=SHAPE-ZIP"
+filename: ide_2010_mg_unidades_conservacao_estaduais_pol.zip
+allowed_hosts:
+  - geoserver.meioambiente.mg.gov.br

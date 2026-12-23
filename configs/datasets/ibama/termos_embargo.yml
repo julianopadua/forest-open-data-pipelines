@@ -1,0 +1,17 @@
+id: ibama_fiscalizacao_termo_embargo
+title: "IBAMA - Termos de Embargo"
+source_url: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-termo-de-embargo"
+bucket_prefix: ibama/fiscalizacao/termo_embargo
+mode: ibama
+schedule: daily
+source_agency: "IBAMA - Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis"
+notes: "Indexacao URL-only. O runner rediscobre recursos no CKAN do IBAMA e, se o portal bloquear clientes automatizados, confirma o CSV oficial no blob da agencia."
+ckan_api_base: "https://dadosabertos.ibama.gov.br"
+ckan_package_id: fiscalizacao-termo-de-embargo
+allowed_hosts:
+  - dadosabertos.ibama.gov.br
+  - stibamadadosabertosprd.blob.core.windows.net
+fallback_resources:
+  - url: "https://stibamadadosabertosprd.blob.core.windows.net/dados-abertos/dados/TERMOS_DE_EMBARGO/TERMO_EMBARGO/termo_de_embargo.csv"
+    filename: termo_de_embargo.csv
+    title: "Termos de embargo - CSV"

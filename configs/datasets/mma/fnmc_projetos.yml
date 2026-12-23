@@ -1,0 +1,12 @@
+id: mma_fnmc_projetos
+title: "MMA - Fundo Nacional sobre Mudança do Clima"
+source_url: "https://dados.mma.gov.br/dataset/fundo-nacional-sobre-mudanca-do-clima"
+bucket_prefix: mma/fnmc/projetos
+mode: ckan
+schedule: annual
+source_agency: "MMA - Ministério do Meio Ambiente e Mudança do Clima"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre o CSV vigente de projetos FNMC e o dicionario em PDF."
+ckan_api_base: "https://dados.mma.gov.br"
+ckan_package_id: fundo-nacional-sobre-mudanca-do-clima
+allowed_hosts:
+  - dados.mma.gov.br
