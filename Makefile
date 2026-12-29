@@ -113,17 +113,27 @@ sync-url-daily: ## Sync daily URL-only sources (IBAMA, DETER, BCB SGS)
 	$(FPIPE) sync ibama_fiscalizacao_auto_infracao
 	$(FPIPE) sync ibama_fiscalizacao_termo_embargo
 	$(FPIPE) sync inpe_deter_amazonia
+	$(FPIPE) sync inpe_deter_cerrado
 	$(FPIPE) sync bcb_sgs_series_nucleo
 
-sync-url-monthly: ## Sync monthly URL-only sources (FUNAI, Sisema, BNDES, Tesouro)
+sync-url-monthly: ## Sync monthly URL-only sources (FUNAI, Sisema, BNDES, Tesouro, SICOR)
 	$(FPIPE) sync funai_terras_indigenas
 	$(FPIPE) sync ide_sisema_ucs_estaduais_mg
 	$(FPIPE) sync bndes_operacoes_financiamento
+	$(FPIPE) sync bndes_desembolsos_mensais
 	$(FPIPE) sync tesouro_estoque_dpf
+	$(FPIPE) sync tesouro_resultado_rtn
+	$(FPIPE) sync tesouro_transferencias_estados
+	$(FPIPE) sync bcb_sicor_credito_rural
 
-sync-url-annual: ## Sync annual URL-only sources (SFB CNFP, MMA FNMC)
+sync-url-annual: ## Sync annual URL-only sources (SFB, MMA, IBGE)
 	$(FPIPE) sync sfb_cnfp_florestas_publicas
+	$(FPIPE) sync sfb_concessoes_florestais
 	$(FPIPE) sync mma_fnmc_projetos
+	$(FPIPE) sync mma_fnma_projetos
+	$(FPIPE) sync mma_especies_ameacadas
+	$(FPIPE) sync ibge_biomas_brasil
+	$(FPIPE) sync ibge_vegetacao_250mil
 
 sync-news: ## Sync Noticias Agricolas news feed
 	$(FPIPE) sync noticias_agricolas_news

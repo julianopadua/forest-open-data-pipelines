@@ -1679,3 +1679,119 @@ datasets:
     description: "Séries oficiais do SGS do Banco Central para Selic, dólar comercial e IPCA, com consultas CSV limitadas a 10 anos."
     manifest_path: bcb/sgs/series_nucleo/manifest.json
     source_url: "https://dadosabertos.bcb.gov.br/"
+
+  # =========================================
+  # Meio ambiente -> Biomas, vegetacao, especies, concessoes, DETER Cerrado
+  # =========================================
+  - id: ibge_biomas_brasil
+    category_title: "Meio ambiente"
+    subcategory_title: "Biomas"
+    source_id: ibge
+    source_title: IBGE
+    slug: ibge-biomas-brasil
+    title: "Biomas e Sistema Costeiro-Marinho"
+    description: "Limites oficiais dos biomas brasileiros e do Sistema Costeiro-Marinho, em shapefile publicado pelo IBGE."
+    manifest_path: ibge/biomas/brasil/manifest.json
+    source_url: "https://www.ibge.gov.br/geociencias/todos-os-produtos-geociencias/15842-biomas.html"
+
+  - id: ibge_vegetacao_250mil
+    category_title: "Meio ambiente"
+    subcategory_title: "Vegetação"
+    source_id: ibge
+    source_title: IBGE
+    slug: ibge-vegetacao-250mil
+    title: "Vegetação 1:250 000"
+    description: "Mapeamento oficial da vegetação brasileira na escala 1:250 000, com polígonos e tabelas publicados pelo IBGE."
+    manifest_path: ibge/vegetacao/escala_250mil/manifest.json
+    source_url: "https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao.html"
+
+  - id: mma_especies_ameacadas
+    category_title: "Meio ambiente"
+    subcategory_title: "Biodiversidade"
+    source_id: mma
+    source_title: MMA
+    slug: mma-especies-ameacadas
+    title: "Espécies Ameaçadas"
+    description: "Listas nacionais oficiais de fauna, flora, espécies aquáticas e fungos ameaçados de extinção."
+    manifest_path: mma/biodiversidade/especies_ameacadas/manifest.json
+    source_url: "https://dados.mma.gov.br/dataset/especies-ameacadas"
+
+  - id: mma_fnma_projetos
+    category_title: "Meio ambiente"
+    subcategory_title: "Fundos ambientais"
+    source_id: mma
+    source_title: MMA
+    slug: mma-fnma-projetos
+    title: "FNMA - Instrumentos de Repasse"
+    description: "Instrumentos de repasse do Fundo Nacional do Meio Ambiente, com valores e identificação dos projetos."
+    manifest_path: mma/fnma/projetos/manifest.json
+    source_url: "https://dados.mma.gov.br/dataset/fundo-nacional-do-meio-ambiente"
+
+  - id: sfb_concessoes_florestais
+    category_title: "Meio ambiente"
+    subcategory_title: "Florestas públicas"
+    source_id: sfb
+    source_title: SFB
+    slug: sfb-concessoes-florestais
+    title: "Concessões Florestais"
+    description: "Contratos, áreas, volume extraído e empregos das concessões florestais federais geridas pelo Serviço Florestal Brasileiro."
+    manifest_path: sfb/concessoes/florestais/manifest.json
+    source_url: "https://dados.florestal.gov.br/dataset/concessoes-florestais"
+
+  - id: inpe_deter_cerrado
+    category_title: "Meio ambiente"
+    subcategory_title: "Desmatamento"
+    source_id: inpe
+    source_title: INPE
+    slug: inpe-deter-cerrado
+    title: "DETER Cerrado"
+    description: "Alertas de supressão de vegetação nativa do DETER no Cerrado, no produto oficial nb, em shapefile gerado pelo TerraBrasilis."
+    manifest_path: inpe/deter/cerrado/manifest.json
+    source_url: "https://terrabrasilis.dpi.inpe.br/downloads/"
+
+  # =========================================
+  # Economia e desenvolvimento -> Financas publicas e credito rural
+  # =========================================
+  - id: tesouro_resultado_rtn
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Finanças públicas"
+    source_id: tesouro
+    source_title: "Tesouro Nacional"
+    slug: tesouro-resultado-rtn
+    title: "Resultado do Tesouro Nacional"
+    description: "Série histórica mensal do Resultado do Tesouro Nacional, com receitas, despesas e resultado primário do Governo Central."
+    manifest_path: tesouro/rtn/resultado/manifest.json
+    source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/resultado-do-tesouro-nacional"
+
+  - id: tesouro_transferencias_estados
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Transferências"
+    source_id: tesouro
+    source_title: "Tesouro Nacional"
+    slug: tesouro-transferencias-estados
+    title: "Transferências Constitucionais para Estados"
+    description: "Arquivos mensais das transferências constitucionais da União para estados e o Distrito Federal."
+    manifest_path: tesouro/transferencias/estados/manifest.json
+    source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/transferencias-constitucionais-para-estados"
+
+  - id: bndes_desembolsos_mensais
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Financiamento"
+    source_id: bndes
+    source_title: BNDES
+    slug: bndes-desembolsos-mensais
+    title: "Desembolsos Mensais"
+    description: "Desembolsos mensais do Sistema BNDES desde 1995, com porte do cliente, setor, UF, município e produto."
+    manifest_path: bndes/desembolsos/mensais/manifest.json
+    source_url: "https://dadosabertos.bndes.gov.br/dataset/desembolsos-mensais"
+
+  - id: bcb_sicor_credito_rural
+    category_title: "Economia e desenvolvimento"
+    subcategory_title: "Crédito rural"
+    source_id: bcb
+    source_title: "Banco Central"
+    slug: bcb-sicor-credito-rural
+    title: "SICOR - Crédito Rural"
+    description: "Microdados anuais oficiais das operações de crédito rural registradas no SICOR, em arquivos gzip publicados pelo Banco Central."
+    manifest_path: bcb/sicor/credito_rural/manifest.json
+    source_url: "https://www.bcb.gov.br/estabilidadefinanceira/tabelas-credito-rural-proagro/"

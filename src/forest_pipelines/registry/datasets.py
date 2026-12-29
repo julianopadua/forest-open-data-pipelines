@@ -14,15 +14,21 @@ from forest_pipelines.datasets.inpe import (
     bdqueimadas_painel_fogo,
 )
 from forest_pipelines.datasets.inmet import dados_historicos
-from forest_pipelines.datasets.bcb import sgs_series
-from forest_pipelines.datasets.bndes import operacoes_financiamento
+from forest_pipelines.datasets.bcb import sgs_series, sicor_credito_rural
+from forest_pipelines.datasets.bndes import desembolsos_mensais, operacoes_financiamento
 from forest_pipelines.datasets.funai import terras_indigenas
 from forest_pipelines.datasets.ibama import autos_infracao, termos_embargo
+from forest_pipelines.datasets.ibge import biomas, vegetacao_250mil
 from forest_pipelines.datasets.ide_sisema import ucs_estaduais_mg
-from forest_pipelines.datasets.inpe import deter_amazonia
-from forest_pipelines.datasets.mma import cnuc_unidades_conservacao, fnmc_projetos
-from forest_pipelines.datasets.sfb import cnfp
-from forest_pipelines.datasets.tesouro import estoque_dpf
+from forest_pipelines.datasets.inpe import deter_amazonia, deter_cerrado
+from forest_pipelines.datasets.mma import (
+    cnuc_unidades_conservacao,
+    especies_ameacadas,
+    fnma_projetos,
+    fnmc_projetos,
+)
+from forest_pipelines.datasets.sfb import cnfp, concessoes_florestais
+from forest_pipelines.datasets.tesouro import estoque_dpf, resultado_rtn, transferencias_estados
 from forest_pipelines.datasets.noticias_agricolas.sync import sync as noticias_agricolas_news_sync
 from forest_pipelines.datasets.supranational import SUPRANATIONAL_DATASET_IDS as SUPRANATIONAL_DATASET_IDS_FROM_RUNNER
 from forest_pipelines.datasets.supranational import make_sync as make_supranational_sync
@@ -144,17 +150,27 @@ RUNNERS: dict[str, DatasetRunner] = {
     #mma datasets
     "mma_cnuc_unidades_conservacao": cnuc_unidades_conservacao.sync,
     "mma_fnmc_projetos": fnmc_projetos.sync,
+    "mma_especies_ameacadas": especies_ameacadas.sync,
+    "mma_fnma_projetos": fnma_projetos.sync,
 
     #url-only catalog sources
     "ibama_fiscalizacao_auto_infracao": autos_infracao.sync,
     "ibama_fiscalizacao_termo_embargo": termos_embargo.sync,
     "funai_terras_indigenas": terras_indigenas.sync,
     "sfb_cnfp_florestas_publicas": cnfp.sync,
+    "sfb_concessoes_florestais": concessoes_florestais.sync,
     "ide_sisema_ucs_estaduais_mg": ucs_estaduais_mg.sync,
     "inpe_deter_amazonia": deter_amazonia.sync,
+    "inpe_deter_cerrado": deter_cerrado.sync,
     "bndes_operacoes_financiamento": operacoes_financiamento.sync,
+    "bndes_desembolsos_mensais": desembolsos_mensais.sync,
     "tesouro_estoque_dpf": estoque_dpf.sync,
+    "tesouro_resultado_rtn": resultado_rtn.sync,
+    "tesouro_transferencias_estados": transferencias_estados.sync,
     "bcb_sgs_series_nucleo": sgs_series.sync,
+    "bcb_sicor_credito_rural": sicor_credito_rural.sync,
+    "ibge_biomas_brasil": biomas.sync,
+    "ibge_vegetacao_250mil": vegetacao_250mil.sync,
 
     #news feeds
     "noticias_agricolas_news": noticias_agricolas_news_sync,

@@ -1,0 +1,12 @@
+id: tesouro_transferencias_estados
+title: "Tesouro Nacional - Transferências Constitucionais para Estados"
+source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/transferencias-constitucionais-para-estados"
+bucket_prefix: tesouro/transferencias/estados
+mode: ckan
+schedule: monthly
+source_agency: "Tesouro Nacional"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre os CSVs mensais de transferencias constitucionais para estados."
+ckan_api_base: "https://www.tesourotransparente.gov.br/ckan"
+ckan_package_id: transferencias-constitucionais-para-estados
+allowed_hosts:
+  - tesourotransparente.gov.br

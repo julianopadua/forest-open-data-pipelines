@@ -1,0 +1,12 @@
+id: sfb_concessoes_florestais
+title: "SFB - Concessões Florestais"
+source_url: "https://dados.florestal.gov.br/dataset/concessoes-florestais"
+bucket_prefix: sfb/concessoes/florestais
+mode: ckan
+schedule: annual
+source_agency: "SFB - Serviço Florestal Brasileiro"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre os CSVs de areas sob concessao, volume e emprego, e o PDF de metadados."
+ckan_api_base: "https://dados.florestal.gov.br"
+ckan_package_id: concessoes-florestais
+allowed_hosts:
+  - dados.florestal.gov.br

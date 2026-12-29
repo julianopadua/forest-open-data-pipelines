@@ -32,6 +32,10 @@ jobs:
           forest-pipelines sync funai_terras_indigenas || status=1
           forest-pipelines sync ide_sisema_ucs_estaduais_mg || status=1
           forest-pipelines sync bndes_operacoes_financiamento || status=1
+          forest-pipelines sync bndes_desembolsos_mensais || status=1
           forest-pipelines sync tesouro_estoque_dpf || status=1
+          forest-pipelines sync tesouro_resultado_rtn || status=1
+          forest-pipelines sync tesouro_transferencias_estados || status=1
+          forest-pipelines sync bcb_sicor_credito_rural || status=1
           forest-pipelines publish-catalog || status=1
           exit "$status"

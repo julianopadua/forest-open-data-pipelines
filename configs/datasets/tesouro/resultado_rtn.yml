@@ -1,0 +1,12 @@
+id: tesouro_resultado_rtn
+title: "Tesouro Nacional - Resultado do Tesouro Nacional"
+source_url: "https://www.tesourotransparente.gov.br/ckan/dataset/resultado-do-tesouro-nacional"
+bucket_prefix: tesouro/rtn/resultado
+mode: ckan
+schedule: monthly
+source_agency: "Tesouro Nacional"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre a serie historica mensal do RTN e os arquivos de metadados."
+ckan_api_base: "https://www.tesourotransparente.gov.br/ckan"
+ckan_package_id: resultado-do-tesouro-nacional
+allowed_hosts:
+  - tesourotransparente.gov.br

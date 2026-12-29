@@ -22,6 +22,16 @@ URL_CATALOG_IDS = (
     "tesouro_estoque_dpf",
     "mma_fnmc_projetos",
     "bcb_sgs_series_nucleo",
+    "ibge_biomas_brasil",
+    "ibge_vegetacao_250mil",
+    "mma_especies_ameacadas",
+    "mma_fnma_projetos",
+    "sfb_concessoes_florestais",
+    "inpe_deter_cerrado",
+    "tesouro_resultado_rtn",
+    "tesouro_transferencias_estados",
+    "bndes_desembolsos_mensais",
+    "bcb_sicor_credito_rural",
 )
 
 
@@ -279,3 +289,137 @@ def test_mma_fnmc_and_bndes_use_ckan_mode() -> None:
     assert bndes["ckan_package_id"] == "operacoes-financiamento"
     assert embargo["mode"] == "ibama"
     assert embargo["schedule"] == "daily"
+
+
+def test_catalog_ids_and_slugs_are_unique() -> None:
+    catalog = yaml.safe_load((_repo() / "configs" / "catalog" / "open_data.yml").read_text(encoding="utf-8"))
+    entries = [entry for entry in catalog["datasets"] if isinstance(entry, dict)]
+    ids = [entry["id"] for entry in entries]
+    slugs = [entry["slug"] for entry in entries]
+    assert len(ids) == len(set(ids))
+    assert len(slugs) == len(set(slugs))
+
+
+def test_deter_cerrado_runner_indexes_file_delivery_url(monkeypatch: Any) -> None:
+    _skip_head(monkeypatch)
+    manifest = RUNNERS["inpe_deter_cerrado"](
+        settings=_settings(), storage=FakeStorage(), logger=Logger()
+    )
+    assert manifest["items"][0]["source_url"] == (
+        "https://terrabrasilis.dpi.inpe.br/file-delivery/download/deter-cerrado-nb/shape"
+    )
+
+
+def test_ibge_biomas_rediscovers_latest_year_zip(monkeypatch: Any) -> None:
+    _skip_head(monkeypatch)
+    html = """
+    <a href="Biomas_250mil.zip">old</a>
+    <a href="2019_Biomas-e-Sistema-Costeiro-Marinho-do-Brasil-1-250000_shp.zip">2019</a>
+    <a href="2025_Biomas-e-Sistema-Costeiro-Marinho-do-Brasil-1-250000_shp.zip">2025</a>
+    <a href="Metadados_Biomas_do_Brasil.pdf">meta</a>
+    """
+    monkeypatch.setattr(sync_module, "get_text", lambda *a, **k: html)
+    monkeypatch.setattr(
+        sync_module,
+        "profile_source_url",
+        lambda *a, **k: {
+            "sha256": "abc",
+            "size_bytes": 10,
+            "profile_status": "ok",
+            "profile_warnings": [],
+        },
+    )
+    manifest = RUNNERS["ibge_biomas_brasil"](
+        settings=_settings(), storage=FakeStorage(), logger=Logger()
+    )
+    assert manifest["items"][0]["filename"] == (
+        "2025_Biomas-e-Sistema-Costeiro-Marinho-do-Brasil-1-250000_shp.zip"
+    )
+    assert manifest["meta"]["metadata_file"]["filename"] == "Metadados_Biomas_do_Brasil.pdf"
+
+
+def test_ibge_vegetacao_picks_latest_version_folder(monkeypatch: Any) -> None:
+    _skip_head(monkeypatch)
+
+    def fake_get_text(url: str, *args: Any, **kwargs: Any) -> str:
+        if url.rstrip("/").endswith("escala_250_mil"):
+            return '<a href="versao_2023/">2023</a><a href="versao_2026/">2026</a>'
+        return (
+            '<a href="vege_area.zip">area</a>'
+            '<a href="vege_tabelas.zip">tabelas</a>'
+            '<a href="atributos_vege.pdf">attrs</a>'
+        )
+
+    monkeypatch.setattr(sync_module, "get_text", fake_get_text)
+    monkeypatch.setattr(
+        sync_module,
+        "profile_source_url",
+        lambda *a, **k: {
+            "sha256": "abc",
+            "size_bytes": 10,
+            "profile_status": "ok",
+            "profile_warnings": [],
+        },
+    )
+    manifest = RUNNERS["ibge_vegetacao_250mil"](
+        settings=_settings(), storage=FakeStorage(), logger=Logger()
+    )
+    filenames = [item["filename"] for item in manifest["items"]]
+    assert filenames == ["vege_area.zip", "vege_tabelas.zip"]
+    assert all("versao_2026" in item["source_url"] for item in manifest["items"])
+    assert manifest["items"][0]["period"] == "2026"
+
+
+def test_sicor_indexes_available_yearly_gzip_files(monkeypatch: Any) -> None:
+    _skip_head(monkeypatch)
+    monkeypatch.setattr(sync_module, "date", __import__("datetime").date)
+
+    class FixedDate:
+        @staticmethod
+        def today() -> date:
+            return date(2026, 12, 29)
+
+    monkeypatch.setattr(sync_module, "date", FixedDate)
+
+    def fake_head(url: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        if url.endswith("2026.gz") or url.endswith("2025.gz"):
+            return {"status_code": 200, "size_bytes": None, "content_type": None, "final_url": url}
+        raise sync_module.SourceHttpError(f"missing {url}")
+
+    monkeypatch.setattr(sync_module, "head_metadata", fake_head)
+    monkeypatch.setattr(items_module, "head_metadata", fake_head)
+    monkeypatch.setattr(
+        sync_module,
+        "profile_source_url",
+        lambda *a, **k: {
+            "sha256": "abc",
+            "size_bytes": 10,
+            "profile_status": "ok",
+            "profile_warnings": [],
+        },
+    )
+    manifest = RUNNERS["bcb_sicor_credito_rural"](
+        settings=_settings(), storage=FakeStorage(), logger=Logger()
+    )
+    filenames = [item["filename"] for item in manifest["items"]]
+    assert filenames == [
+        "SICOR_OPERACAO_BASICA_ESTADO_2026.gz",
+        "SICOR_OPERACAO_BASICA_ESTADO_2025.gz",
+    ]
+    assert manifest["generation_status"] == "success_partial_fallback"
+    assert manifest["meta"]["metadata_file"]["filename"] == "manualDadosSicorCompleto.pdf"
+
+
+def test_new_ckan_sources_keep_package_ids() -> None:
+    especies = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "mma_especies_ameacadas")
+    fnma = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "mma_fnma_projetos")
+    concessoes = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "sfb_concessoes_florestais")
+    rtn = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "tesouro_resultado_rtn")
+    transf = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "tesouro_transferencias_estados")
+    desembolsos = sync_module.load_dataset_cfg(_repo() / "configs" / "datasets", "bndes_desembolsos_mensais")
+    assert especies["ckan_package_id"] == "especies-ameacadas"
+    assert fnma["mode"] == "ckan"
+    assert concessoes["schedule"] == "annual"
+    assert rtn["ckan_package_id"] == "resultado-do-tesouro-nacional"
+    assert transf["schedule"] == "monthly"
+    assert desembolsos["ckan_package_id"] == "desembolsos-mensais"

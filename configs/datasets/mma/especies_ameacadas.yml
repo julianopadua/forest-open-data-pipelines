@@ -1,0 +1,12 @@
+id: mma_especies_ameacadas
+title: "MMA - Espécies Ameaçadas"
+source_url: "https://dados.mma.gov.br/dataset/especies-ameacadas"
+bucket_prefix: mma/biodiversidade/especies_ameacadas
+mode: ckan
+schedule: annual
+source_agency: "MMA - Ministério do Meio Ambiente e Mudança do Clima"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre as listas oficiais de fauna, flora, especies aquaticas e fungos ameacados."
+ckan_api_base: "https://dados.mma.gov.br"
+ckan_package_id: especies-ameacadas
+allowed_hosts:
+  - dados.mma.gov.br

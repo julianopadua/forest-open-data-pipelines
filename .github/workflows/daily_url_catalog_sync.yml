@@ -32,6 +32,7 @@ jobs:
           forest-pipelines sync ibama_fiscalizacao_auto_infracao || status=1
           forest-pipelines sync ibama_fiscalizacao_termo_embargo || status=1
           forest-pipelines sync inpe_deter_amazonia || status=1
+          forest-pipelines sync inpe_deter_cerrado || status=1
           forest-pipelines sync bcb_sgs_series_nucleo || status=1
           forest-pipelines publish-catalog || status=1
           exit "$status"
