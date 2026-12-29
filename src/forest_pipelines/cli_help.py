@@ -96,6 +96,29 @@ Exemplo:
 """
 
 
+BUILD_DETAIL_DOC = """\
+Baixa temporariamente os arquivos oficiais de um dataset, extrai tipo, forma, colunas e tipos inferidos,
+grava detail.json no diretorio local e apaga os arquivos temporarios. Nao espelha payload no Storage.
+
+--publish envia somente detail.json para o mesmo prefixo do manifest.json.
+Se SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY estiverem ausentes, o publish e pulado.
+
+Exemplos:
+  forest-pipelines build-detail inpe_bdqueimadas_focos
+  forest-pipelines build-detail bndes_operacoes_financiamento --output-dir /tmp/forest-detail
+  forest-pipelines build-detail tesouro_estoque_dpf --publish
+"""
+
+
+BUILD_DETAIL_ALL_DOC = """\
+Gera detail.json para todos os datasets do catalogo publico live, inclusive entradas cujo manifest retorna HTTP 400.
+
+Exemplos:
+  forest-pipelines build-detail-all --output-dir /tmp/forest-detail
+  forest-pipelines build-detail-all --publish
+"""
+
+
 PUBLISH_CATALOG_DOC = """\
 Gera e publica os catálogos consolidados (open_data_catalog.json e reports_catalog.json) no bucket Storage,
 sob o prefixo catalog/ por padrão. O frontend do portal consome esses JSONs e elimina arrays hardcoded.

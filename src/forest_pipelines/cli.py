@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from contextlib import nullcontext
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import typer
@@ -12,6 +13,8 @@ import yaml
 from forest_pipelines.audits.registry import get_audit_runner
 from forest_pipelines.cli_help import (
     AUDIT_DATASET_DOC,
+    BUILD_DETAIL_ALL_DOC,
+    BUILD_DETAIL_DOC,
     BUILD_REPORT_DOC,
     PUBLISH_CATALOG_DOC,
     SYNC_DOC,
@@ -514,6 +517,112 @@ def build_report(
     logger.info("Manifest do report: %s", publication["public_urls"]["manifest"])
     logger.info("Report live: %s", publication["public_urls"]["live_report"])
     logger.info("Build do report concluído com sucesso!")
+
+
+@app.command(
+    "build-detail",
+    rich_help_panel="Pipelines e storage",
+    help=BUILD_DETAIL_DOC,
+    short_help=short_command_summary(BUILD_DETAIL_DOC),
+)
+def build_detail_cmd(
+    dataset_id: str = typer.Argument(..., help="ID do dataset no catalogo publico."),
+    output_dir: str = typer.Option(
+        "data/detail",
+        "--output-dir",
+        help="Diretorio local para gravar detail.json. data/ ja esta no gitignore.",
+    ),
+    catalog_url: str = typer.Option(
+        "",
+        "--catalog-url",
+        help="URL do catalogo publico. Padrao: catalogo live do portal.",
+    ),
+    publish: bool = typer.Option(
+        False,
+        "--publish",
+        help="Envia somente detail.json ao Storage. Nunca envia arquivos-fonte.",
+    ),
+    config_path: str = typer.Option(
+        "configs/app.yml",
+        "--config-path",
+        help="YAML principal (logs).",
+    ),
+) -> None:
+    from forest_pipelines.detail.build import build_detail_for_dataset, credentials_available
+    from forest_pipelines.detail.schema import LIVE_CATALOG_URL
+
+    settings = load_settings(config_path)
+    logger = get_logger(settings.logs_dir, f"detail/{dataset_id}")
+    result = build_detail_for_dataset(
+        dataset_id,
+        output_dir=Path(output_dir),
+        catalog_url=catalog_url.strip() or LIVE_CATALOG_URL,
+        publish=publish,
+        logger=logger,
+    )
+    typer.echo(result["local_path"])
+    typer.echo(result["generation_status"])
+    if publish and result.get("publish_skipped"):
+        typer.echo(result["publish_skipped"])
+    elif publish and not credentials_available():
+        typer.echo("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are absent; publish skipped")
+    elif result.get("published_url"):
+        typer.echo(result["published_url"])
+
+
+@app.command(
+    "build-detail-all",
+    rich_help_panel="Pipelines e storage",
+    help=BUILD_DETAIL_ALL_DOC,
+    short_help=short_command_summary(BUILD_DETAIL_ALL_DOC),
+)
+def build_detail_all_cmd(
+    output_dir: str = typer.Option(
+        "data/detail",
+        "--output-dir",
+        help="Diretorio local para gravar um detail.json por dataset.",
+    ),
+    catalog_url: str = typer.Option(
+        "",
+        "--catalog-url",
+        help="URL do catalogo publico. Padrao: catalogo live do portal.",
+    ),
+    publish: bool = typer.Option(
+        False,
+        "--publish",
+        help="Envia somente detail.json ao Storage. Nunca envia arquivos-fonte.",
+    ),
+    skip_existing: bool = typer.Option(
+        False,
+        "--skip-existing",
+        help="Nao regenera detail.json local que ja existe no diretorio de saida.",
+    ),
+    config_path: str = typer.Option(
+        "configs/app.yml",
+        "--config-path",
+        help="YAML principal (logs).",
+    ),
+) -> None:
+    from forest_pipelines.detail.build import build_detail_all, credentials_available
+    from forest_pipelines.detail.schema import LIVE_CATALOG_URL
+
+    settings = load_settings(config_path)
+    logger = get_logger(settings.logs_dir, "detail/all")
+    if publish and not credentials_available():
+        typer.echo("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are absent; publish skipped")
+        publish = False
+    summary = build_detail_all(
+        output_dir=Path(output_dir),
+        catalog_url=catalog_url.strip() or LIVE_CATALOG_URL,
+        publish=publish,
+        logger=logger,
+        skip_existing=skip_existing,
+    )
+    typer.echo(
+        f"built={summary['built']} failed={summary['failed']} datasets={summary['dataset_count']}"
+    )
+    if summary["failed"]:
+        raise typer.Exit(code=1)
 
 
 @app.command(
