@@ -33,8 +33,6 @@ Thumbs.db
 htmlcov/
 .pytest_cache/
 
-AGENTS.md
-
 # Auto-generated docs (forest-pipelines-helper)
 docs/INDEX.md
 docs/src/
