@@ -1,0 +1,12 @@
+id: mma_fnma_projetos
+title: "MMA - Fundo Nacional do Meio Ambiente"
+source_url: "https://dados.mma.gov.br/dataset/fundo-nacional-do-meio-ambiente"
+bucket_prefix: mma/fnma/projetos
+mode: ckan
+schedule: annual
+source_agency: "MMA - Ministério do Meio Ambiente e Mudança do Clima"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre o CSV vigente de instrumentos de repasse do FNMA e o dicionario em PDF."
+ckan_api_base: "https://dados.mma.gov.br"
+ckan_package_id: fundo-nacional-do-meio-ambiente
+allowed_hosts:
+  - dados.mma.gov.br

@@ -1,0 +1,15 @@
+id: ibge_biomas_brasil
+title: "IBGE - Biomas e Sistema Costeiro-Marinho"
+source_url: "https://www.ibge.gov.br/geociencias/todos-os-produtos-geociencias/15842-biomas.html"
+bucket_prefix: ibge/biomas/brasil
+mode: geoftp
+schedule: annual
+source_agency: "IBGE - Instituto Brasileiro de Geografia e Estatística"
+notes: "Indexacao URL-only. O runner rediscobre o shapefile vigente de biomas no diretorio oficial GeoFTP do IBGE."
+directory_url: "https://geoftp.ibge.gov.br/informacoes_ambientais/estudos_ambientais/biomas/vetores/"
+filename_regex: "^20\\d{2}_Biomas-e-Sistema-Costeiro-Marinho-do-Brasil-1-250000_shp\\.zip$"
+latest_only: true
+metadata_filenames:
+  - Metadados_Biomas_do_Brasil.pdf
+allowed_hosts:
+  - geoftp.ibge.gov.br

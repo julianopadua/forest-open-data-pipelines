@@ -1,0 +1,14 @@
+id: bcb_sicor_credito_rural
+title: "Banco Central - SICOR Crédito Rural"
+source_url: "https://www.bcb.gov.br/estabilidadefinanceira/tabelas-credito-rural-proagro/"
+bucket_prefix: bcb/sicor/credito_rural
+mode: sicor
+schedule: monthly
+source_agency: "Banco Central do Brasil"
+notes: "Indexacao URL-only. O runner confirma os arquivos gzip anuais oficiais de operacoes SICOR e o manual de dados."
+file_base_url: "https://www.bcb.gov.br/htms/sicor/DadosBrutos"
+filename_prefix: "SICOR_OPERACAO_BASICA_ESTADO_"
+start_year: 2013
+metadata_url: "https://www.bcb.gov.br/htms/sicor/manualDadosSicorCompleto.pdf"
+allowed_hosts:
+  - bcb.gov.br

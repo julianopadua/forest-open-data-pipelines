@@ -30,6 +30,11 @@ jobs:
         run: |
           status=0
           forest-pipelines sync sfb_cnfp_florestas_publicas || status=1
+          forest-pipelines sync sfb_concessoes_florestais || status=1
           forest-pipelines sync mma_fnmc_projetos || status=1
+          forest-pipelines sync mma_fnma_projetos || status=1
+          forest-pipelines sync mma_especies_ameacadas || status=1
+          forest-pipelines sync ibge_biomas_brasil || status=1
+          forest-pipelines sync ibge_vegetacao_250mil || status=1
           forest-pipelines publish-catalog || status=1
           exit "$status"

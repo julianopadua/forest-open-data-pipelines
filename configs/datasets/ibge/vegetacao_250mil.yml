@@ -1,0 +1,17 @@
+id: ibge_vegetacao_250mil
+title: "IBGE - Vegetação 1:250 000"
+source_url: "https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao.html"
+bucket_prefix: ibge/vegetacao/escala_250mil
+mode: geoftp
+schedule: annual
+source_agency: "IBGE - Instituto Brasileiro de Geografia e Estatística"
+notes: "Indexacao URL-only. O runner escolhe a pasta versao_YYYY mais recente e indexa os shapefiles oficiais de area e tabelas."
+directory_url: "https://geoftp.ibge.gov.br/informacoes_ambientais/vegetacao/vetores/escala_250_mil/"
+versioned_subdirs: true
+include_filenames:
+  - vege_area.zip
+  - vege_tabelas.zip
+metadata_filenames:
+  - atributos_vege.pdf
+allowed_hosts:
+  - geoftp.ibge.gov.br

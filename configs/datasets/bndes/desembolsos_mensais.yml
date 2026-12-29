@@ -1,0 +1,12 @@
+id: bndes_desembolsos_mensais
+title: "BNDES - Desembolsos Mensais"
+source_url: "https://dadosabertos.bndes.gov.br/dataset/desembolsos-mensais"
+bucket_prefix: bndes/desembolsos/mensais
+mode: ckan
+schedule: monthly
+source_agency: "BNDES - Banco Nacional de Desenvolvimento Econômico e Social"
+notes: "Indexacao URL-only via CKAN. O runner rediscobre o CSV de desembolsos mensais e o mapeamento CNAE. O arquivo principal e grande e permanece na fonte oficial."
+ckan_api_base: "https://dadosabertos.bndes.gov.br"
+ckan_package_id: desembolsos-mensais
+allowed_hosts:
+  - dadosabertos.bndes.gov.br

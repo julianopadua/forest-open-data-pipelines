@@ -32,13 +32,24 @@ URL_CATALOG_DATASET_IDS = (
     "tesouro_estoque_dpf",
     "mma_fnmc_projetos",
     "bcb_sgs_series_nucleo",
+    "ibge_biomas_brasil",
+    "ibge_vegetacao_250mil",
+    "mma_especies_ameacadas",
+    "mma_fnma_projetos",
+    "sfb_concessoes_florestais",
+    "inpe_deter_cerrado",
+    "tesouro_resultado_rtn",
+    "tesouro_transferencias_estados",
+    "bndes_desembolsos_mensais",
+    "bcb_sicor_credito_rural",
 )
 PERIOD_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 YEAR_RE = re.compile(r"(20\d{2})")
 FILE_HINT_RE = re.compile(
-    r"\.(csv|zip|xls|xlsx|json|xml|pdf|shp|geojson|kml)(?:$|\?)",
+    r"\.(csv|zip|xls|xlsx|json|xml|pdf|shp|geojson|kml|gz)(?:$|\?)",
     re.IGNORECASE,
 )
+VERSION_DIR_RE = re.compile(r"^versao_(20\d{2})$", re.IGNORECASE)
 METADATA_HINT_RE = re.compile(
     r"(meta|metadado|dicionario|dicionário|layout|readme)",
     re.IGNORECASE,
@@ -77,6 +88,10 @@ def make_sync(dataset_id: str) -> Callable[..., dict[str, Any]]:
             return sync_direct(cfg, logger)
         if mode == "bcb_sgs":
             return sync_bcb_sgs(cfg, logger)
+        if mode == "geoftp":
+            return sync_geoftp(cfg, logger)
+        if mode == "sicor":
+            return sync_sicor(cfg, logger)
         raise RuntimeError(f"unsupported url catalog mode: {mode}")
 
     sync.__name__ = f"sync_{dataset_id}"
@@ -510,6 +525,165 @@ def sync_bcb_sgs(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
         custom_tags={
             "series_ids": [int(entry["series_id"]) for entry in series if isinstance(entry, dict)],
             "window_years": 10,
+            "schedule": cfg.get("schedule"),
+        },
+    )
+
+
+def _directory_links(directory_url: str) -> list[tuple[str, str]]:
+    base = directory_url if directory_url.endswith("/") else directory_url + "/"
+    html = get_text(base)
+    soup = BeautifulSoup(html, "html.parser")
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for anchor in soup.find_all("a", href=True):
+        href = str(anchor["href"]).strip()
+        if not href or href.startswith("?") or href in {"../", "./", "/"}:
+            continue
+        absolute = urljoin(base, href)
+        name = Path(unquote(urlparse(absolute).path.rstrip("/"))).name
+        if not name or absolute in seen:
+            continue
+        seen.add(absolute)
+        found.append((absolute, name))
+    return found
+
+
+def _year_in_name(name: str) -> int:
+    match = YEAR_RE.search(name)
+    return int(match.group(1)) if match else 0
+
+
+def sync_geoftp(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
+    directory = str(cfg["directory_url"])
+    allowed = _allowed_hosts(cfg)
+    links = _directory_links(directory)
+    search_url = directory if directory.endswith("/") else directory + "/"
+    warnings: list[str] = []
+
+    if cfg.get("versioned_subdirs"):
+        versions: list[tuple[int, str]] = []
+        for absolute, name in links:
+            match = VERSION_DIR_RE.match(name)
+            if match:
+                versions.append((int(match.group(1)), absolute if absolute.endswith("/") else absolute + "/"))
+        if not versions:
+            raise RuntimeError("source url not viable: nenhuma pasta versao_YYYY no diretorio IBGE")
+        versions.sort(reverse=True)
+        search_url = versions[0][1]
+        links = _directory_links(search_url)
+
+    include_filenames = {str(name) for name in (cfg.get("include_filenames") or []) if str(name).strip()}
+    filename_regex = str(cfg.get("filename_regex") or "").strip()
+    compiled = re.compile(filename_regex, re.IGNORECASE) if filename_regex else None
+    metadata_names = {str(name) for name in (cfg.get("metadata_filenames") or []) if str(name).strip()}
+
+    candidates: list[tuple[str, str]] = []
+    metadata_candidates: list[tuple[str, str]] = []
+    for absolute, name in links:
+        if allowed and not host_allowed(absolute, allowed):
+            continue
+        if name in metadata_names:
+            metadata_candidates.append((absolute, name))
+            continue
+        if include_filenames and name in include_filenames:
+            candidates.append((absolute, name))
+            continue
+        if compiled and compiled.search(name):
+            candidates.append((absolute, name))
+
+    if cfg.get("latest_only") and candidates:
+        candidates.sort(key=lambda item: (_year_in_name(item[1]), item[1]), reverse=True)
+        candidates = [candidates[0]]
+
+    items: list[dict[str, Any]] = []
+    for absolute, name in candidates:
+        head_metadata(absolute)
+        period = str(_year_in_name(name) or _year_in_name(search_url) or "Atual")
+        items.append(
+            build_url_item(
+                source_url=absolute,
+                filename=name,
+                period=period,
+                title=str(cfg.get("title") or name),
+                logger=logger,
+                source_page_url=str(cfg["source_url"]),
+            )
+        )
+
+    metadata_file = None
+    if metadata_candidates:
+        murl, mname = metadata_candidates[0]
+        metadata_file = {
+            "filename": mname,
+            "source_url": murl,
+            **profile_source_url(murl, filename=mname, logger=logger),
+        }
+
+    return _manifest(
+        cfg,
+        items,
+        warnings=warnings,
+        metadata_file=metadata_file,
+        custom_tags={
+            "directory_url": search_url,
+            "indexed_resource_count": len(items),
+            "schedule": cfg.get("schedule"),
+        },
+    )
+
+
+def sync_sicor(cfg: dict[str, Any], logger: Any) -> dict[str, Any]:
+    base = str(cfg["file_base_url"]).rstrip("/")
+    prefix = str(cfg.get("filename_prefix") or "SICOR_OPERACAO_BASICA_ESTADO_")
+    start_year = int(cfg.get("start_year") or 2013)
+    end_year = date.today().year
+    allowed = _allowed_hosts(cfg)
+    warnings: list[str] = []
+    items: list[dict[str, Any]] = []
+
+    for year in range(end_year, start_year - 1, -1):
+        filename = f"{prefix}{year}.gz"
+        url = f"{base}/{filename}"
+        if allowed and not host_allowed(url, allowed):
+            raise RuntimeError("source url not viable: host SICOR fora da lista oficial")
+        try:
+            head_metadata(url)
+        except SourceHttpError as exc:
+            warnings.append(str(exc))
+            continue
+        items.append(
+            build_url_item(
+                source_url=url,
+                filename=filename,
+                period=str(year),
+                title=f"SICOR operacoes {year}",
+                logger=logger,
+                source_page_url=str(cfg["source_url"]),
+            )
+        )
+
+    metadata_file = None
+    metadata_url = str(cfg.get("metadata_url") or "").strip()
+    if metadata_url:
+        if allowed and not host_allowed(metadata_url, allowed):
+            warnings.append("Metadados SICOR fora dos hosts oficiais.")
+        else:
+            mname = _filename_from_url(metadata_url, "manualDadosSicorCompleto.pdf")
+            metadata_file = {
+                "filename": mname,
+                "source_url": metadata_url,
+                **profile_source_url(metadata_url, filename=mname, logger=logger),
+            }
+
+    return _manifest(
+        cfg,
+        items,
+        warnings=warnings,
+        metadata_file=metadata_file,
+        custom_tags={
+            "filename_prefix": prefix,
+            "indexed_resource_count": len(items),
             "schedule": cfg.get("schedule"),
         },
     )
