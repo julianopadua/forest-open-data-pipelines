@@ -1,11 +1,9 @@
 # Agent notes
 
-## Commits
+## Commits and pull requests
 
-Use a lowercase prefix, a colon, a space, and a short English phrase.
+Commit messages, pull request titles, and merge commit messages are lowercase.
 
-- `dev: short phrase` for code and config
-- `docs: short phrase` for documentation
-- `merge: short phrase` for merge commits
+Form: `dev: short phrase`, `docs: short phrase`, or `merge: short phrase`. Prefer `docs:` over `doc:`.
 
-Prefer `docs:` over `doc:`. Do not use uppercase letters in the commit message.
+No uppercase letters. Do not append a pull request number such as `(#3)`.

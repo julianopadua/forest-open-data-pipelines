@@ -49,9 +49,13 @@ Documentation improvements may target the README, operational notes under `docs/
 
 If a documentation change describes manifest behavior, verify that it matches the current builders and schemas.
 
-## Commits
+## Commits and pull requests
 
-Use a lowercase prefix, a colon, a space, and a short English phrase, such as `dev: short phrase` or `docs: short phrase`. Prefer `docs:` over `doc:`. Merge commits use `merge: short phrase`. Do not use uppercase letters in the commit message.
+Commit messages, pull request titles, and merge commit messages are lowercase.
+
+Form: `dev: short phrase`, `docs: short phrase`, or `merge: short phrase`. Prefer `docs:` over `doc:`.
+
+No uppercase letters. Do not append a pull request number such as `(#3)`.
 
 ## Open pull requests
 
