@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import unquote, urlparse
@@ -101,6 +103,9 @@ class DatasetCfg:
     resource_exclude: tuple[str, ...] = field(default_factory=tuple)
     faostat_catalog_url: str | None = None
     faostat_dataset_code: str | None = None
+    rolling_window_days: int | None = None
+    rolling_window_years: int | None = None
+    uis_bulk_filenames: tuple[str, ...] = field(default_factory=tuple)
 
 
 def make_sync(dataset_id: str) -> Callable[..., dict[str, Any]]:
@@ -131,12 +136,17 @@ def sync_dataset(
 ) -> dict[str, Any]:
     cfg = load_dataset_cfg(settings.datasets_dir, dataset_id)
     if cfg.protocol in {"static_files", "get_api", "rds_bulk"}:
-        items = [_item_from_resource(cfg, resource, logger) for resource in cfg.resources]
+        resources = _resources_with_rolling_windows(cfg)
+        items = [_item_from_resource(cfg, resource, logger) for resource in resources]
         warnings: list[str] = []
     elif cfg.protocol == "ckan_files":
         items, warnings = _items_from_ckan(cfg, logger)
     elif cfg.protocol == "bulk_catalog":
         items, warnings = _items_from_faostat_catalog(cfg, logger)
+    elif cfg.protocol == "uis_bulk":
+        items, warnings, vintage = _items_from_uis_bulk(cfg, logger)
+        if vintage:
+            cfg = replace(cfg, dataset_version=vintage)
     else:
         raise ValueError(f"Unsupported supranational protocol: {cfg.protocol}")
 
@@ -198,6 +208,9 @@ def load_dataset_cfg(datasets_dir: Path, dataset_id: str) -> DatasetCfg:
         resource_exclude=tuple(str(value) for value in raw.get("resource_exclude") or ()),
         faostat_catalog_url=raw.get("faostat_catalog_url"),
         faostat_dataset_code=raw.get("faostat_dataset_code"),
+        rolling_window_days=_optional_positive_int(raw.get("rolling_window_days")),
+        rolling_window_years=_optional_positive_int(raw.get("rolling_window_years")),
+        uis_bulk_filenames=tuple(str(value) for value in raw.get("uis_bulk_filenames") or ()),
     )
     _validate_cfg(cfg)
     return cfg
@@ -221,6 +234,12 @@ def _validate_cfg(cfg: DatasetCfg) -> None:
         if not cfg.faostat_catalog_url or not cfg.faostat_dataset_code:
             raise ValueError(f"Invalid config for {cfg.id}: missing FAOSTAT catalog fields")
         _assert_allowed_url(cfg.faostat_catalog_url, cfg.allowed_hosts)
+    if cfg.protocol == "uis_bulk" and not cfg.uis_bulk_filenames:
+        raise ValueError(f"Invalid config for {cfg.id}: missing uis_bulk_filenames")
+    if cfg.rolling_window_days and cfg.protocol != "get_api":
+        raise ValueError(f"Invalid config for {cfg.id}: rolling_window_days requires get_api")
+    if cfg.rolling_window_years and cfg.protocol != "get_api":
+        raise ValueError(f"Invalid config for {cfg.id}: rolling_window_years requires get_api")
     for resource in cfg.resources:
         _assert_allowed_url(
             resource.source_url,
@@ -358,6 +377,188 @@ def _items_from_ckan(cfg: DatasetCfg, logger: Any) -> tuple[list[dict[str, Any]]
     omitted = len(result.get("resources") or []) - len(items)
     warnings = [f"{omitted} CKAN resource(s) were omitted by URL, license, or format filters."] if omitted else []
     return items, warnings
+
+
+def _optional_positive_int(value: Any) -> int | None:
+    if value in (None, ""):
+        return None
+    number = int(value)
+    if number <= 0:
+        raise ValueError(f"Expected a positive integer, got {value!r}")
+    return number
+
+
+def _resources_with_rolling_windows(
+    cfg: DatasetCfg,
+    today: date | None = None,
+) -> tuple[ResourceCfg, ...]:
+    current = today or date.today()
+    rewritten: list[ResourceCfg] = []
+    for resource in cfg.resources:
+        source_url = resource.source_url
+        filename = resource.filename
+        period = resource.period
+        title = resource.title
+        if cfg.rolling_window_days:
+            start, end = _rolling_day_window(current, cfg.rolling_window_days)
+            source_url = _replace_query_params(
+                source_url,
+                {"start": start.strftime("%Y%m%d"), "end": end.strftime("%Y%m%d")},
+            )
+            filename = _replace_compact_dates(filename, start, end)
+            title = _replace_year_span(title, start.year, end.year)
+            period = f"{start.isoformat()}/{end.isoformat()}"
+        if cfg.rolling_window_years:
+            start_period, end_period = _rolling_month_window(current, cfg.rolling_window_years)
+            source_url = _replace_query_params(
+                source_url,
+                {"startPeriod": start_period, "endPeriod": end_period},
+            )
+            filename = _replace_year_span(filename, int(start_period[:4]), int(end_period[:4]))
+            title = _replace_year_span(title, int(start_period[:4]), int(end_period[:4]))
+            period = f"{start_period}/{end_period}"
+        rewritten.append(
+            replace(
+                resource,
+                source_url=source_url,
+                filename=filename,
+                period=period,
+                title=title,
+            )
+        )
+    return tuple(rewritten)
+
+
+def _rolling_day_window(today: date, days: int) -> tuple[date, date]:
+    end = today - timedelta(days=1)
+    start = end - timedelta(days=days - 1)
+    return start, end
+
+
+def _rolling_month_window(today: date, years: int) -> tuple[str, str]:
+    start_year = today.year - (years - 1)
+    return f"{start_year}-01", f"{today.year}-{today.month:02d}"
+
+
+def _replace_query_params(url: str, updates: dict[str, str]) -> str:
+    updated = url
+    for key, value in updates.items():
+        pattern = rf"([?&]{re.escape(key)}=)[^&]*"
+        if re.search(pattern, updated):
+            updated = re.sub(pattern, rf"\g<1>{value}", updated, count=1)
+        else:
+            separator = "&" if "?" in updated else "?"
+            updated = f"{updated}{separator}{key}={value}"
+    return updated
+
+
+def _replace_compact_dates(value: str, start: date, end: date) -> str:
+    replaced = re.sub(r"\d{8}", "{}", value, count=2)
+    if replaced.count("{}") == 2:
+        return replaced.format(start.strftime("%Y%m%d"), end.strftime("%Y%m%d"))
+    return value
+
+
+def _replace_year_span(value: str, start_year: int, end_year: int) -> str:
+    span = str(end_year) if start_year == end_year else f"{start_year}-{end_year}"
+    underscored = span.replace("-", "_")
+    updated = re.sub(r"(?:19|20)\d{2}[-_](?:19|20)\d{2}", underscored if "_" in value else span, value, count=1)
+    if updated != value:
+        return updated
+    return re.sub(r"(?:19|20)\d{2}", str(end_year), value, count=1)
+
+
+def _items_from_uis_bulk(
+    cfg: DatasetCfg,
+    logger: Any,
+) -> tuple[list[dict[str, Any]], list[str], str | None]:
+    html = _fetch_text(cfg.source_dataset_url)
+    discovered = _uis_current_zip_urls(html, cfg.uis_bulk_filenames)
+    items: list[dict[str, Any]] = []
+    vintages: set[str] = set()
+    for filename in cfg.uis_bulk_filenames:
+        source_url = discovered.get(filename)
+        if not source_url:
+            raise RuntimeError(f"UNESCO UIS bulk page did not list {filename}")
+        _assert_allowed_url(source_url, cfg.allowed_hosts)
+        vintage = _uis_vintage_from_url(source_url)
+        if vintage:
+            vintages.add(vintage)
+        items.append(
+            _item_from_resource(
+                cfg,
+                ResourceCfg(
+                    title=filename,
+                    source_url=source_url,
+                    filename=filename,
+                    period=vintage or "Atual",
+                    source_page_url=cfg.source_dataset_url,
+                    profile_mode=cfg.profile_mode,
+                    format="zip",
+                ),
+                logger,
+            )
+        )
+    vintage = max(vintages) if vintages else None
+    return items, [], vintage
+
+
+def _uis_current_zip_urls(html: str, filenames: tuple[str, ...]) -> dict[str, str]:
+    wanted = {name.lower(): name for name in filenames}
+    found: dict[str, tuple[str, str]] = {}
+    for url in _uis_bulk_urls_from_html(html):
+        filename = filename_from_url(url)
+        key = filename.lower()
+        if key not in wanted:
+            continue
+        vintage = _uis_vintage_from_url(url) or ""
+        previous = found.get(key)
+        if previous is None or vintage > previous[0]:
+            found[key] = (vintage, url)
+    return {wanted[key]: url for key, (_vintage, url) in found.items()}
+
+
+def _uis_bulk_urls_from_html(html: str) -> list[str]:
+    urls: list[str] = []
+    match = re.search(
+        r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    if match:
+        try:
+            payload = json.loads(match.group(1))
+        except json.JSONDecodeError:
+            payload = None
+        if isinstance(payload, dict):
+            urls.extend(_collect_https_urls(payload))
+    urls.extend(re.findall(r"https://download\.uis\.unesco\.org/bdds/\d{6}/[A-Za-z0-9._-]+\.zip", html))
+    #preserve order while dropping duplicates
+    unique: list[str] = []
+    seen: set[str] = set()
+    for url in urls:
+        if url not in seen:
+            seen.add(url)
+            unique.append(url)
+    return unique
+
+
+def _collect_https_urls(node: Any) -> list[str]:
+    found: list[str] = []
+    if isinstance(node, dict):
+        for value in node.values():
+            found.extend(_collect_https_urls(value))
+    elif isinstance(node, list):
+        for value in node:
+            found.extend(_collect_https_urls(value))
+    elif isinstance(node, str) and node.startswith("https://"):
+        found.append(node)
+    return found
+
+
+def _uis_vintage_from_url(url: str) -> str | None:
+    match = re.search(r"/bdds/(\d{6})/", url)
+    return match.group(1) if match else None
 
 
 def _items_from_faostat_catalog(cfg: DatasetCfg, logger: Any) -> tuple[list[dict[str, Any]], list[str]]:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -332,3 +333,67 @@ def test_faostat_catalog_uses_official_file_location(tmp_path: Path, monkeypatch
     assert manifest["items"][0]["source_url"].startswith("https://bulks-faostat.fao.org/")
     assert manifest["items"][0]["filename"] == "Production_Crops_Livestock_E_All_Data_(Normalized).zip"
     assert manifest["meta"]["custom_tags"]["upstream_dataset_id"] == "QCL"
+
+
+def test_nasa_and_oecd_configs_roll_query_windows() -> None:
+    repo = Path(__file__).resolve().parents[1]
+    datasets_dir = repo / "configs" / "datasets"
+    nasa = runner.load_dataset_cfg(datasets_dir, "nasa_power_ag_daily_reference_points")
+    oecd = runner.load_dataset_cfg(datasets_dir, "oecd_sdd_stes_cli")
+    today = date(2026, 12, 29)
+
+    nasa_resources = runner._resources_with_rolling_windows(nasa, today=today)
+    assert nasa.rolling_window_days == 365
+    for resource in nasa_resources:
+        assert "start=20251229" in resource.source_url
+        assert "end=20261228" in resource.source_url
+        assert "20250101" not in resource.source_url
+        assert "20251231" not in resource.filename
+
+    oecd_resources = runner._resources_with_rolling_windows(oecd, today=today)
+    assert oecd.rolling_window_years == 3
+    assert "startPeriod=2024-01" in oecd_resources[0].source_url
+    assert "endPeriod=2026-12" in oecd_resources[0].source_url
+    assert oecd_resources[0].filename == "oecd_sdd_stes_cli_all_2024_2026.csv"
+
+
+def test_unesco_runner_rediscovers_current_bulk_vintage(tmp_path: Path, monkeypatch: Any) -> None:
+    repo = Path(__file__).resolve().parents[1]
+    cfg = runner.load_dataset_cfg(repo / "configs" / "datasets", "unesco_uis_bdds_education")
+    assert cfg.protocol == "uis_bulk"
+    assert cfg.uis_bulk_filenames == ("SDG.zip", "OPRI.zip")
+
+    html = """
+    <html><body>
+    <a href="https://download.uis.unesco.org/bdds/202602/SDG.zip">old sdg</a>
+    <a href="https://download.uis.unesco.org/bdds/202611/SDG.zip">sdg</a>
+    <a href="https://download.uis.unesco.org/bdds/202611/OPRI.zip">opri</a>
+    <a href="https://download.uis.unesco.org/bdds/archive/EDUNONCORE-FEB2020.zip">archive</a>
+    </body></html>
+    """
+    monkeypatch.setattr(runner, "_fetch_text", lambda url: html)
+    monkeypatch.setattr(
+        runner,
+        "_profile_headers",
+        lambda source_url, filename, mode="headers": {
+            "size_bytes": 10,
+            "format": "zip",
+            "profile_status": "skipped",
+            "profile_warnings": [],
+        },
+    )
+
+    manifest = runner.sync_dataset(
+        dataset_id="unesco_uis_bdds_education",
+        settings=SimpleNamespace(datasets_dir=repo / "configs" / "datasets"),
+        storage=None,
+        logger=Logger(),
+    )
+
+    urls = [item["source_url"] for item in manifest["items"]]
+    assert urls == [
+        "https://download.uis.unesco.org/bdds/202611/SDG.zip",
+        "https://download.uis.unesco.org/bdds/202611/OPRI.zip",
+    ]
+    assert manifest["meta"]["custom_tags"]["dataset_version"] == "202611"
+    assert all("202602" not in url for url in urls)
